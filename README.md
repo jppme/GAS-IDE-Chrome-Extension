@@ -1,3 +1,5 @@
+[Built using AI]
+
 # GAS IDE Chrome Extension
 
 A lightweight, dependency-free Chrome/Chromium extension for the Google Apps Script IDE (`script.google.com`). It brings a full dark UI, a customizable Monaco editor theme, multi-file global search navigation, persistent server-side file sorting, pointer drag-and-drop file reordering, and custom code snippets.
