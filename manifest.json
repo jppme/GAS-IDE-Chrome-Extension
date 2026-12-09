@@ -1,0 +1,18 @@
+{
+   "content_scripts": [ {
+      "js": [ "inject.js" ],
+      "matches": [ "https://script.google.com/*" ],
+      "run_at": "document_end"
+   } ],
+   "description": "This extension brings black theme, extended search and file sort to the Google Apps Script IDE",
+   "icons": {
+      "128": "128.png"
+   },
+   "manifest_version": 3,
+   "name": "GAS Ide Extension",
+   "version": "1.0.5",
+   "web_accessible_resources": [ {
+      "matches": [ "https://script.google.com/*" ],
+      "resources": [ "embed.js" ]
+   } ]
+}
