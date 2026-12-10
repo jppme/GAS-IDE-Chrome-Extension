@@ -10,7 +10,7 @@
    },
    "manifest_version": 3,
    "name": "GAS Ide Extension",
-   "version": "1.0.5",
+   "version": "1.0.6",
    "web_accessible_resources": [ {
       "matches": [ "https://script.google.com/*" ],
       "resources": [ "embed.js" ]
