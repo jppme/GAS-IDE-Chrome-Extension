@@ -16,7 +16,7 @@ A lightweight, dependency-free Chrome/Chromium extension for the Google Apps Scr
 
 ## Features Overview
 
-* **Full Dark Mode & Custom Syntax Theme**: Styles the entire Apps Script interface (headers, toolbar, file list, modals, sidebars, and Project History) alongside a customizable Monaco editor color scheme.
+* **Full Dark Mode & Custom Syntax Theme**: Styles the entire Apps Script interface (headers, toolbar, function selector dropdown, file/library/service lists, modals, sidebars, and Project History) alongside a customizable Monaco editor color scheme.
 * **Persistent Server-Side File Sorting**: Replaces the native client-only alphabetical toggle with a `swap_vert` dropdown menu (**Sort A → Z**, **Sort Z → A**, **By type `.gs → .html`**) that saves the actual file order on Google's servers.
 * **Drag-and-Drop Reordering**: Drag any movable file directly in the sidebar to reposition it on the server (`appsscript.json` stays fixed, as required by Apps Script). Press **`Esc`** at any time to cancel an active sort or move.
 * **Global Multi-File Search**: Adds previous/next file navigation buttons and a file match counter to Monaco's Find/Replace widget, plus keyboard shortcuts:
@@ -122,9 +122,9 @@ const MONACO_DEFAULT_SETTINGS = {
 
 *(Advanced: If you want to pass extra native Monaco options—such as `fontSize: 14` or `fontLigatures: true`—add them directly to the object inside `MONACO_SEARCH_API.editor.updateOptions({ ... })` in `applyMonacoOptions()`).*
 
-### 4. Header, Toolbar & File List Colors (`MONACO_HEADER_COLORS`)
+### 4. Header, Toolbar, Dropdown & Sidebar Colors (`MONACO_HEADER_COLORS`)
 
-To customize the colors of the top bar, editor action toolbar (`Run`, `Debug`, `Execution log`, etc.), injected sort icon (`swap_vert`), and sidebar file list, edit **`MONACO_HEADER_COLORS`** in `embed.js`:
+To customize the colors of the top bar, editor action toolbar (`Run`, `Debug`, `Execution log`, etc.), function selector dropdown, injected sort icon (`swap_vert`), and sidebar lists (`Files`, `Libraries`, and `Services`), edit **`MONACO_HEADER_COLORS`** in `embed.js`:
 
 ```javascript
 const MONACO_HEADER_COLORS = {
@@ -141,7 +141,13 @@ const MONACO_HEADER_COLORS = {
      toolbarDisabled: '#484f58',      // Disabled toolbar controls (Undo/Redo/Save with no changes)
      toolbarActiveBg: '#1f6feb',      // Active toggle button background (e.g. Execution log open)
      toolbarActiveText: '#ffffff',    // Active toggle button text & icon color
-     fileListText: '#c9d1d9',         // Unselected file names in sidebar
+     dropdownBackground: '#161b22',   // Function selector & listbox dropdown background
+     dropdownBorder: '#30363d',       // Dropdown border color
+     dropdownText: '#c9d1d9',         // Unselected dropdown option text
+     dropdownHoverBg: '#21262d',      // Hovered dropdown option background
+     dropdownSelectedBg: '#1f2937',   // Selected dropdown option background
+     dropdownSelectedText: '#ffffff', // Selected dropdown option text & checkmark (✓) color
+     fileListText: '#c9d1d9',         // Sidebar items text (Files, Libraries & Services)
      fileListSelectedBg: '#1f2937',   // Active/selected file background in sidebar
      fileListSelectedText: '#ffffff'  // Active/selected file text in sidebar
 };
@@ -156,10 +162,14 @@ const MONACO_HEADER_COLORS = {
 * **Editor Action Toolbar**
   * `toolbarBackground` / `toolbarBorder` / `toolbarDivider`: Toolbar background, bottom border, and vertical `|` group dividers.
   * `toolbarText` / `toolbarIcons`: Enabled button labels (`Run`, `Debug`, selected function, `Execution log`) and SVG/icon fills.
-  * `toolbarDisabled`: Dimmed color for inactive controls (such as `Undo`, `Redo`, or `Save` when there are no unsaved changes).
+  * `toolbarDisabled`: Dimmed color for inactive controls (such as `Undo`, `Redo`, or `Save` when there are no unsaved changes) and dropdown scrollbar thumb.
   * `toolbarActiveBg` / `toolbarActiveText`: Pill background and label/icon color for pressed toggle buttons in the toolbar (such as `Execution log` when its bottom panel is open).
-* **Sidebar File List**
-  * `fileListText`: Text and `⋮` menu icon color for unselected files.
+* **Function Selector & Listbox Dropdowns**
+  * `dropdownBackground` / `dropdownBorder`: Popup menu container background and outer border.
+  * `dropdownText` / `dropdownHoverBg`: Default text color for listed functions/options and hover highlight background.
+  * `dropdownSelectedBg` / `dropdownSelectedText`: Highlight background, text color, and leading checkmark (`✓`) color for the currently active function/option.
+* **Sidebar Lists (`Files`, `Libraries` & `Services`)**
+  * `fileListText`: Text and action icon (`⋮`) color for unselected files as well as added entries under `Libraries` and `Services`.
   * `fileListSelectedBg` / `fileListSelectedText`: Highlight background and text/icon color for the currently active file.
 
 If you also want to restyle the floating **sort dropdown menu**, **drag ghost badge**, **drop indicator line**, or **status toast**, their CSS rules live cleanly in **`inject.js`** under `#bas-sort-dropdown`, `#bas-drag-ghost`, `#bas-drop-indicator`, and `#bas-sort-status`.
