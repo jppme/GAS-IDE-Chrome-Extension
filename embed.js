@@ -73,7 +73,13 @@ const MONACO_HEADER_COLORS = {
      toolbarDisabled: '#484f58',      // Disabled toolbar controls (Undo/Redo/Save with no changes)
      toolbarActiveBg: '#1f6feb',      // Active toggle button background (e.g. Execution log open)
      toolbarActiveText: '#ffffff',    // Active toggle button text & icon color
-     fileListText: '#c9d1d9',         // Unselected file names in sidebar
+     dropdownBackground: '#161b22',   // Function selector & listbox dropdown background
+     dropdownBorder: '#30363d',       // Dropdown border color
+     dropdownText: '#c9d1d9',         // Unselected dropdown option text
+     dropdownHoverBg: '#21262d',      // Hovered dropdown option background
+     dropdownSelectedBg: '#1f2937',   // Selected dropdown option background
+     dropdownSelectedText: '#ffffff', // Selected dropdown option text & checkmark (✓) color
+     fileListText: '#c9d1d9',         // Sidebar items text (Files, Libraries & Services)
      fileListSelectedBg: '#1f2937',   // Active/selected file background in sidebar
      fileListSelectedText: '#ffffff'  // Active/selected file text in sidebar
 };
@@ -382,6 +388,15 @@ function applyStylesheet() {
           return;
      }
 
+     const activeToolbarBtn = ':is(button, [role="button"]):is(.kPlv1, .KKjvXb, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [jsname="mCW24e"][aria-label*="Close" i], [jsname="mCW24e"][aria-label*="Cerrar" i], [aria-expanded="true"]:not([aria-haspopup]):not([role="combobox"]):not([role="listbox"]))';
+
+     const popupExcl = '.monaco-editor *, .monaco-list, .monaco-aria-container *, .ZHQ5U *, .GLLFQe *, div[style*="min-width: 225px"] *, div[role="menu"], div[role="menu"] *, [aria-modal="true"], [aria-modal="true"] *, [role="dialog"], [role="dialog"] *, [role="complementary"], [role="complementary"] *, .g3VIld, .g3VIld *';
+     const popupListCore = ':is([role="listbox"]:not([role="combobox"]):not([aria-haspopup]), ul[role="menu"])';
+     const fileTreeGuard = ':not(:has(div[title="appsscript.json"])):not(:has(div[title$=".gs"])):not(:has(div[title$=".html"]))';
+
+     const popupDropdownList = `${popupListCore}:not(:where(${popupExcl}))${fileTreeGuard}`;
+     const popupDropdownSurface = `:is(div:has(> ${popupListCore}), div:has(> div > ${popupListCore})):not(:where([jsslot], .yggLIc, .voS0mf, .xifBgf, ${popupExcl})):not(:has([role="combobox"])):not(:has(header)):not(:has(.monaco-editor)):not(:has(#bas-sort-btn))${fileTreeGuard}`;
+
      currentStyleSheet.textContent = `
 .voS0mf, .xifBgf {
      background-color: ${MONACO_HEADER_COLORS.toolbarBackground} !important;
@@ -421,11 +436,11 @@ body {
      filter: none !important;
 }
 
-.yggLIc :is(button, [role="button"], [role="combobox"], div[role="listbox"], span, div, i):not(:where(:disabled, :disabled *, [aria-disabled="true"], [aria-disabled="true"] *, .kPlv1, .kPlv1 *, .KKjvXb, .KKjvXb *, [aria-pressed="true"], [aria-pressed="true"] *, [role="menu"], [role="menu"] *, [role="tooltip"], [role="tooltip"] *, ul[role="listbox"], ul[role="listbox"] *, .VfPpkd-xl07Ob, .VfPpkd-xl07Ob *, .ncFHed, .ncFHed *)) {
+.yggLIc :is(button, [role="button"], [role="combobox"], span, div, i):not(:where(:disabled, :disabled *, [aria-disabled="true"], [aria-disabled="true"] *, .kPlv1, .kPlv1 *, .KKjvXb, .KKjvXb *, [aria-pressed="true"], [aria-pressed="true"] *, [role="menu"], [role="menu"] *, [role="tooltip"], [role="tooltip"] *, [role="listbox"]:not([role="combobox"]), [role="listbox"]:not([role="combobox"]) *, [role="option"], [role="option"] *, .VfPpkd-xl07Ob, .VfPpkd-xl07Ob *, .ncFHed, .ncFHed *)) {
      color: ${MONACO_HEADER_COLORS.toolbarText} !important;
 }
 
-.yggLIc :is(svg, path:not([fill="none"]), polygon:not([fill="none"])):not(:where(:disabled *, [aria-disabled="true"] *, .kPlv1 *, .KKjvXb *, [aria-pressed="true"] *, [role="menu"] *, [role="tooltip"] *, ul[role="listbox"] *, .VfPpkd-xl07Ob *, .ncFHed *)) {
+.yggLIc :is(svg, path:not([fill="none"]), polygon:not([fill="none"])):not(:where(:disabled *, [aria-disabled="true"] *, .kPlv1 *, .KKjvXb *, [aria-pressed="true"] *, [role="menu"] *, [role="tooltip"] *, [role="listbox"]:not([role="combobox"]) *, [role="option"] *, .VfPpkd-xl07Ob *, .ncFHed *)) {
      fill: ${MONACO_HEADER_COLORS.toolbarIcons} !important;
 }
 
@@ -436,7 +451,7 @@ body {
      opacity: 1 !important;
 }
 
-.yggLIc :is(button, [role="button"]):is(.kPlv1, .KKjvXb, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [jsname="mCW24e"][aria-label*="Close" i], [jsname="mCW24e"][aria-label*="Cerrar" i], [aria-expanded="true"]:not([aria-haspopup]):not([role="combobox"]):not([role="listbox"])) {
+.yggLIc ${activeToolbarBtn} {
      background-color: ${MONACO_HEADER_COLORS.toolbarActiveBg} !important;
      color: ${MONACO_HEADER_COLORS.toolbarActiveText} !important;
      border-radius: var(--gm3-button-text-container-shape, 9999px);
@@ -449,20 +464,72 @@ body {
      --gm3-button-text-icon-color: ${MONACO_HEADER_COLORS.toolbarActiveText} !important;
 }
 
-.yggLIc :is(button, [role="button"]):is(.kPlv1, .KKjvXb, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [jsname="mCW24e"][aria-label*="Close" i], [jsname="mCW24e"][aria-label*="Cerrar" i], [aria-expanded="true"]:not([aria-haspopup]):not([role="combobox"]):not([role="listbox"]))::before,
-.yggLIc :is(button, [role="button"]):is(.kPlv1, .KKjvXb, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [jsname="mCW24e"][aria-label*="Close" i], [jsname="mCW24e"][aria-label*="Cerrar" i], [aria-expanded="true"]:not([aria-haspopup]):not([role="combobox"]):not([role="listbox"]))::after,
-.yggLIc :is(button, [role="button"]):is(.kPlv1, .KKjvXb, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [jsname="mCW24e"][aria-label*="Close" i], [jsname="mCW24e"][aria-label*="Cerrar" i], [aria-expanded="true"]:not([aria-haspopup]):not([role="combobox"]):not([role="listbox"])) :is(.XjoK4b, .mUIrbf-UHGRz) {
+.yggLIc ${activeToolbarBtn}::before,
+.yggLIc ${activeToolbarBtn}::after,
+.yggLIc ${activeToolbarBtn} :is(.XjoK4b, .mUIrbf-UHGRz) {
      background: transparent !important;
      background-color: transparent !important;
 }
 
-.yggLIc :is(button, [role="button"]):is(.kPlv1, .KKjvXb, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [jsname="mCW24e"][aria-label*="Close" i], [jsname="mCW24e"][aria-label*="Cerrar" i], [aria-expanded="true"]:not([aria-haspopup]):not([role="combobox"]):not([role="listbox"])) :is(span, div, i):not([role="tooltip"]):not([role="tooltip"] *) {
+.yggLIc ${activeToolbarBtn} :is(span, div, i):not([role="tooltip"]):not([role="tooltip"] *) {
      background-color: transparent !important;
      color: ${MONACO_HEADER_COLORS.toolbarActiveText} !important;
 }
 
-.yggLIc :is(button, [role="button"]):is(.kPlv1, .KKjvXb, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [jsname="mCW24e"][aria-label*="Close" i], [jsname="mCW24e"][aria-label*="Cerrar" i], [aria-expanded="true"]:not([aria-haspopup]):not([role="combobox"]):not([role="listbox"])) :is(svg, path:not([fill="none"]), polygon:not([fill="none"])):not([role="tooltip"] *) {
+.yggLIc ${activeToolbarBtn} :is(svg, path:not([fill="none"]), polygon:not([fill="none"])):not([role="tooltip"] *) {
      fill: ${MONACO_HEADER_COLORS.toolbarActiveText} !important;
+}
+
+${popupDropdownSurface},
+${popupDropdownList} {
+     filter: none !important;
+     background-color: ${MONACO_HEADER_COLORS.dropdownBackground} !important;
+     color: ${MONACO_HEADER_COLORS.dropdownText} !important;
+     color-scheme: dark !important;
+     scrollbar-color: ${MONACO_HEADER_COLORS.toolbarDisabled} ${MONACO_HEADER_COLORS.dropdownBackground};
+     --gm3-menu-container-color: ${MONACO_HEADER_COLORS.dropdownBackground} !important;
+     --gm3-select-shared-menu-container-color: ${MONACO_HEADER_COLORS.dropdownBackground} !important;
+     --gm3-menu-list-item-label-text-color: ${MONACO_HEADER_COLORS.dropdownText} !important;
+     --gm3-menu-list-item-hover-label-text-color: ${MONACO_HEADER_COLORS.dropdownSelectedText} !important;
+     --gm3-menu-list-item-focus-label-text-color: ${MONACO_HEADER_COLORS.dropdownSelectedText} !important;
+     --gm3-menu-list-item-hover-state-layer-color: ${MONACO_HEADER_COLORS.dropdownHoverBg} !important;
+     --gm3-menu-list-item-focus-state-layer-color: ${MONACO_HEADER_COLORS.dropdownHoverBg} !important;
+     --gm3-menu-list-item-selected-container-color: ${MONACO_HEADER_COLORS.dropdownSelectedBg} !important;
+     --gm3-select-shared-menu-list-item-selected-container-color: ${MONACO_HEADER_COLORS.dropdownSelectedBg} !important;
+     --gm3-menu-list-item-selected-label-text-color: ${MONACO_HEADER_COLORS.dropdownSelectedText} !important;
+     --gm3-menu-list-item-with-leading-icon-leading-icon-color: ${MONACO_HEADER_COLORS.dropdownSelectedText} !important;
+     --gm3-menu-list-item-selected-with-leading-icon-leading-icon-color: ${MONACO_HEADER_COLORS.dropdownSelectedText} !important;
+}
+
+${popupDropdownSurface} {
+     border: 1px solid ${MONACO_HEADER_COLORS.dropdownBorder} !important;
+}
+
+${popupDropdownList} :is([role="option"], [role="menuitem"], [role="menuitemradio"], li) {
+     filter: none !important;
+     color: ${MONACO_HEADER_COLORS.dropdownText} !important;
+}
+
+${popupDropdownList} :is([role="option"][aria-selected="false"], [role="menuitem"]:not([aria-checked="true"]), [role="menuitemradio"]:not([aria-checked="true"])) {
+     background-color: transparent !important;
+}
+
+${popupDropdownList} :is([role="option"], [role="menuitem"], [role="menuitemradio"], li) :is(span, div):not([role="tooltip"]) {
+     background-color: transparent !important;
+     color: inherit !important;
+}
+
+${popupDropdownList} :is([role="option"], [role="menuitem"], [role="menuitemradio"], li) :is(svg, path:not([fill="none"]), polygon:not([fill="none"])) {
+     fill: currentColor !important;
+}
+
+${popupDropdownList} :is([role="option"], [role="menuitem"], [role="menuitemradio"], li):not([aria-selected="true"]):not([aria-checked="true"]):hover {
+     background-color: ${MONACO_HEADER_COLORS.dropdownHoverBg} !important;
+}
+
+${popupDropdownList} :is([role="option"], [role="menuitem"], [role="menuitemradio"], li):is([aria-selected="true"], [aria-checked="true"], [data-selected="true"], .mdc-deprecated-list-item--selected, .VfPpkd-StrnGf-rymPhb-ibnC6b-OWXEXe-gk6SMd) {
+     background-color: ${MONACO_HEADER_COLORS.dropdownSelectedBg} !important;
+     color: ${MONACO_HEADER_COLORS.dropdownSelectedText} !important;
 }
 
 div[jsslot] ul[role="listbox"] li[role="option"] {
@@ -494,6 +561,30 @@ div[jsslot] ul[role="listbox"] li[role="option"]:is([aria-selected="true"], .UeV
 
 div[jsslot] ul[role="listbox"] li[role="option"]:is([aria-selected="true"], .UeVsd) :is(button, [role="button"]) :is(svg, path:not([fill="none"])) {
      fill: ${MONACO_HEADER_COLORS.fileListSelectedText} !important;
+}
+
+.GLLFQe > :not(:first-child),
+div[style*="min-width: 225px"] :is(ul:not([role="listbox"]), [role="list"]) {
+     filter: none !important;
+     color: ${MONACO_HEADER_COLORS.fileListText} !important;
+}
+
+.GLLFQe > :not(:first-child) :is(ul, li, div, span, a, p, button, [role="listitem"], [role="option"], [role="button"]):not(:where(.google-material-icons, .material-icons, .vL6DV, .vL6DV *, .td5WLe, .td5WLe *, .z2IeMc, .z2IeMc *, .OaLLmb, .OaLLmb *, [role="menu"], [role="menu"] *, [role="tooltip"], [role="tooltip"] *)),
+div[style*="min-width: 225px"] :is(li, [role="listitem"]):not([aria-selected="true"]):not(.UeVsd) :is(div, span, a, p):not([role="tooltip"]):not([role="tooltip"] *) {
+     color: ${MONACO_HEADER_COLORS.fileListText} !important;
+}
+
+.GLLFQe > :not(:first-child) :is(i, .google-material-icons, .material-icons):not([role="menu"] *):not([role="tooltip"] *) {
+     color: ${MONACO_HEADER_COLORS.fileListText} !important;
+}
+
+.GLLFQe > :not(:first-child) :is(svg, path:not([fill="none"])):not([role="menu"] *):not([role="tooltip"] *) {
+     fill: ${MONACO_HEADER_COLORS.fileListText} !important;
+}
+
+.GLLFQe > :not(:first-child) :is(li, [role="listitem"], [role="option"]):hover,
+div[style*="min-width: 225px"] :is(li, [role="listitem"]):not([aria-selected="true"]):not(.UeVsd):hover {
+     background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
 header:not([role="complementary"] *):not([role="dialog"] *):not([aria-modal="true"] *) {
@@ -562,7 +653,7 @@ div.g3VIld .ncFHed {
      position: static !important;
 }
 
-div.yggLIc .ncFHed, .CtTFvc .eU809d {
+div.yggLIc .ncFHed:not([role="listbox"]):not(:has([role="listbox"])), .CtTFvc .eU809d {
      filter: invert(100%) hue-rotate(${MONACO_DEFAULT_SETTINGS.hueRotate}deg) !important;
 }
 
@@ -583,7 +674,6 @@ div.yggLIc .ncFHed, .CtTFvc .eU809d {
 }
 `;
 }
-
 
 function updateSuggestions() {
      if (!window.monaco) {
