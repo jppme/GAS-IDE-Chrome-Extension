@@ -388,14 +388,20 @@ function applyStylesheet() {
           return;
      }
 
+     const invertedContainers = '[aria-modal="true"], [aria-modal="true"] *, [role="dialog"], [role="dialog"] *, .g3VIld, .g3VIld *, [role="complementary"], [role="complementary"] *, div[role="menu"], div[role="menu"] *, .vL6DV, .vL6DV *, .vZzXQ, .vZzXQ *, .awn63d, .awn63d *, .ZBGfLd, .ZBGfLd *, .N3bjuf, .N3bjuf *, .td5WLe, .td5WLe *, .hmN6tf, .hmN6tf *, .OaLLmb, .OaLLmb *, .wNGeMc, .wNGeMc *';
+
      const activeToolbarBtn = ':is(button, [role="button"]):is(.kPlv1, .KKjvXb, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [jsname="mCW24e"][aria-label*="Close" i], [jsname="mCW24e"][aria-label*="Cerrar" i], [aria-expanded="true"]:not([aria-haspopup]):not([role="combobox"]):not([role="listbox"]))';
 
-     const popupExcl = '.monaco-editor *, .monaco-list, .monaco-aria-container *, .ZHQ5U *, .GLLFQe *, div[style*="min-width: 225px"] *, div[role="menu"], div[role="menu"] *, [aria-modal="true"], [aria-modal="true"] *, [role="dialog"], [role="dialog"] *, [role="complementary"], [role="complementary"] *, .g3VIld, .g3VIld *';
+     const popupExcl = `.monaco-editor *, .monaco-list, .monaco-aria-container *, .ZHQ5U *, .GLLFQe *, div[style*="min-width: 225px"] *, ${invertedContainers}`;
      const popupListCore = ':is([role="listbox"]:not([role="combobox"]):not([aria-haspopup]), ul[role="menu"])';
      const fileTreeGuard = ':not(:has(div[title="appsscript.json"])):not(:has(div[title$=".gs"])):not(:has(div[title$=".html"]))';
 
      const popupDropdownList = `${popupListCore}:not(:where(${popupExcl}))${fileTreeGuard}`;
      const popupDropdownSurface = `:is(div:has(> ${popupListCore}), div:has(> div > ${popupListCore})):not(:where([jsslot], .yggLIc, .voS0mf, .xifBgf, ${popupExcl})):not(:has([role="combobox"])):not(:has(header)):not(:has(.monaco-editor)):not(:has(#bas-sort-btn))${fileTreeGuard}`;
+
+     const sidebarFileItem = `div[jsslot] ul[role="listbox"]:not(:where(${invertedContainers})) li[role="option"]`;
+     const sidebarSectionBody = `.GLLFQe:not(:where(${invertedContainers})) > :not(:first-child)`;
+     const sidebarTree = `div[style*="min-width: 225px"]:not(:where(${invertedContainers}))`;
 
      currentStyleSheet.textContent = `
 .voS0mf, .xifBgf {
@@ -415,7 +421,7 @@ body {
      color: #cfcfcf !important;
 }
 
-:not(.UeVsd) > .dxw0vf {
+:not(.UeVsd) > .dxw0vf:not(:where(${invertedContainers})) {
      color: ${MONACO_HEADER_COLORS.fileListText};
 }
 
@@ -532,59 +538,77 @@ ${popupDropdownList} :is([role="option"], [role="menuitem"], [role="menuitemradi
      color: ${MONACO_HEADER_COLORS.dropdownSelectedText} !important;
 }
 
-div[jsslot] ul[role="listbox"] li[role="option"] {
+${sidebarFileItem} {
      filter: none !important;
      background-color: transparent !important;
 }
 
-div[jsslot] ul[role="listbox"] li[role="option"]:not([aria-selected="true"]):not(.UeVsd):hover {
+${sidebarFileItem}:not([aria-selected="true"]):not(.UeVsd):hover {
      background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
-div[jsslot] ul[role="listbox"] li[role="option"] :is(div, span):not(.google-material-icons):not(.material-icons):not([role="tooltip"]):not([role="tooltip"] *),
-div[jsslot] ul[role="listbox"] li[role="option"] :is(button, [role="button"]) :is(i, .google-material-icons, .material-icons) {
+${sidebarFileItem} :is(div, span):not(.google-material-icons):not(.material-icons):not([role="tooltip"]):not([role="tooltip"] *),
+${sidebarFileItem} :is(button, [role="button"]) :is(i, .google-material-icons, .material-icons) {
      color: ${MONACO_HEADER_COLORS.fileListText} !important;
 }
 
-div[jsslot] ul[role="listbox"] li[role="option"] :is(button, [role="button"]) :is(svg, path:not([fill="none"])) {
+${sidebarFileItem} :is(button, [role="button"]) :is(svg, path:not([fill="none"])) {
      fill: ${MONACO_HEADER_COLORS.fileListText} !important;
 }
 
-div[jsslot] ul[role="listbox"] li[role="option"]:is([aria-selected="true"], .UeVsd) {
+${sidebarFileItem}:is([aria-selected="true"], .UeVsd) {
      background-color: ${MONACO_HEADER_COLORS.fileListSelectedBg} !important;
 }
 
-div[jsslot] ul[role="listbox"] li[role="option"]:is([aria-selected="true"], .UeVsd) :is(div, span):not(.google-material-icons):not(.material-icons):not([role="tooltip"]):not([role="tooltip"] *),
-div[jsslot] ul[role="listbox"] li[role="option"]:is([aria-selected="true"], .UeVsd) :is(button, [role="button"]) :is(i, .google-material-icons, .material-icons) {
+${sidebarFileItem}:is([aria-selected="true"], .UeVsd) :is(div, span):not(.google-material-icons):not(.material-icons):not([role="tooltip"]):not([role="tooltip"] *),
+${sidebarFileItem}:is([aria-selected="true"], .UeVsd) :is(button, [role="button"]) :is(i, .google-material-icons, .material-icons) {
      color: ${MONACO_HEADER_COLORS.fileListSelectedText} !important;
 }
 
-div[jsslot] ul[role="listbox"] li[role="option"]:is([aria-selected="true"], .UeVsd) :is(button, [role="button"]) :is(svg, path:not([fill="none"])) {
+${sidebarFileItem}:is([aria-selected="true"], .UeVsd) :is(button, [role="button"]) :is(svg, path:not([fill="none"])) {
      fill: ${MONACO_HEADER_COLORS.fileListSelectedText} !important;
 }
 
-.GLLFQe > :not(:first-child),
-div[style*="min-width: 225px"] :is(ul:not([role="listbox"]), [role="list"]) {
+${sidebarSectionBody},
+${sidebarTree} :is(ul:not([role="listbox"]), [role="list"]) {
      filter: none !important;
      color: ${MONACO_HEADER_COLORS.fileListText} !important;
 }
 
-.GLLFQe > :not(:first-child) :is(ul, li, div, span, a, p, button, [role="listitem"], [role="option"], [role="button"]):not(:where(.google-material-icons, .material-icons, .vL6DV, .vL6DV *, .td5WLe, .td5WLe *, .z2IeMc, .z2IeMc *, .OaLLmb, .OaLLmb *, [role="menu"], [role="menu"] *, [role="tooltip"], [role="tooltip"] *)),
-div[style*="min-width: 225px"] :is(li, [role="listitem"]):not([aria-selected="true"]):not(.UeVsd) :is(div, span, a, p):not([role="tooltip"]):not([role="tooltip"] *) {
+${sidebarSectionBody} :is(ul, li, div, span, a, p, button, [role="listitem"], [role="option"], [role="button"]):not(:where(.google-material-icons, .material-icons, ${invertedContainers}, [role="tooltip"], [role="tooltip"] *)),
+${sidebarTree} :is(li, [role="listitem"]):not([aria-selected="true"]):not(.UeVsd) :is(div, span, a, p):not([role="tooltip"]):not([role="tooltip"] *) {
      color: ${MONACO_HEADER_COLORS.fileListText} !important;
 }
 
-.GLLFQe > :not(:first-child) :is(i, .google-material-icons, .material-icons):not([role="menu"] *):not([role="tooltip"] *) {
+${sidebarSectionBody} :is(i, .google-material-icons, .material-icons):not([role="menu"] *):not([role="tooltip"] *) {
      color: ${MONACO_HEADER_COLORS.fileListText} !important;
 }
 
-.GLLFQe > :not(:first-child) :is(svg, path:not([fill="none"])):not([role="menu"] *):not([role="tooltip"] *) {
+${sidebarSectionBody} :is(svg, path:not([fill="none"])):not([role="menu"] *):not([role="tooltip"] *) {
      fill: ${MONACO_HEADER_COLORS.fileListText} !important;
 }
 
-.GLLFQe > :not(:first-child) :is(li, [role="listitem"], [role="option"]):hover,
-div[style*="min-width: 225px"] :is(li, [role="listitem"]):not([aria-selected="true"]):not(.UeVsd):hover {
+${sidebarSectionBody} :is(li, [role="listitem"], [role="option"]):hover,
+${sidebarTree} :is(li, [role="listitem"]):not([aria-selected="true"]):not(.UeVsd):hover {
      background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+:is([aria-modal="true"], [role="dialog"], .g3VIld) ul[role="listbox"]:not(.ry3kXd *) li[role="option"] {
+     filter: none !important;
+     color: #202124 !important;
+}
+
+:is([aria-modal="true"], [role="dialog"], .g3VIld) ul[role="listbox"]:not(.ry3kXd *) li[role="option"] :is(span, div):not(.google-material-icons):not(.material-icons):not([role="tooltip"]):not([role="tooltip"] *) {
+     color: inherit !important;
+}
+
+:is([aria-modal="true"], [role="dialog"], .g3VIld) ul[role="listbox"]:not(.ry3kXd *) li[role="option"]:not([aria-selected="true"]):not([aria-checked="true"]):not(.UeVsd):hover {
+     background-color: #e8eaed !important;
+}
+
+:is([aria-modal="true"], [role="dialog"], .g3VIld) ul[role="listbox"]:not(.ry3kXd *) li[role="option"]:is([aria-selected="true"], [aria-checked="true"], .UeVsd) {
+     background-color: #d3e3fd !important;
+     color: #080808 !important;
 }
 
 header:not([role="complementary"] *):not([role="dialog"] *):not([aria-modal="true"] *) {
@@ -630,7 +654,7 @@ div[role=complementary],
      text-shadow: 0 0 0 rgba(0, 0, 0, 1);
 }
 
-.UeVsd, .z2IeMc {
+:is(.UeVsd, .z2IeMc):not(:where(${invertedContainers})) {
      filter: invert(1) hue-rotate(${MONACO_DEFAULT_SETTINGS.hueRotate}deg) !important;
      text-shadow: 0 0 0 rgba(0, 0, 0, 1);
 }
@@ -669,7 +693,8 @@ div.yggLIc .ncFHed:not([role="listbox"]):not(:has([role="listbox"])), .CtTFvc .e
      color: #080808 !important;
 }
 
-.MocG8c {
+.MocG8c:not(:where([aria-modal="true"] *, [role="dialog"] *, .g3VIld *, [role="complementary"] *)),
+:is(.ry3kXd, .LjDxcd) .MocG8c {
      color: #f7f7f7 !important;
 }
 `;
@@ -924,10 +949,13 @@ function goToSearchResult(modelObj) {
 // ============================================================================
 
 function getFilesUl() {
-     const allUls = Array.from(document.querySelectorAll('div[jsslot] ul[role="listbox"]'));
+     const allUls = Array.from(
+          document.querySelectorAll('div[jsslot] ul[role="listbox"]:not([aria-modal="true"] *):not([role="dialog"] *):not(.g3VIld *):not([role="complementary"] *)')
+     );
      if (!allUls.length) {
           return null;
      }
+
      const visibleUls = allUls.filter(ul => ul.offsetWidth > 0 || ul.offsetHeight > 0);
      const candidates = visibleUls.length ? visibleUls : allUls;
 
